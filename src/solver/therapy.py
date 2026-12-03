@@ -106,7 +106,7 @@ def assess_therapy(memory, kb):
                 "note": option.get("note", ""), "reasons": reasons, "dose_notes": adjustments}
 
     regimens = []
-    targets = facts.diseases | facts.emergencies
+    targets = facts.diseases | facts.working_diseases | facts.emergencies
     for card in kb.category("regimen"):
         matches = sorted(targets.intersection(card.metadata.get("for", [])))
         if not matches:

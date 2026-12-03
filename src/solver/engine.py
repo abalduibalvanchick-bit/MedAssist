@@ -125,8 +125,7 @@ class InferenceEngine:
                 label = self.kb.label("fact", item["code"])
                 self._record(memory, "input", item["code"], label, item["because"],
                              [f"{label}: {'да' if item['value'] else 'нет'}"])
-        known_diseases = set(facts.diseases)
-        memory.working_diagnoses = sorted(known_diseases)
+        memory.working_diagnoses = sorted(facts.diseases | facts.working_diseases)
         changed = False
         for iteration in range(1, self.max_iterations + 1):
             self._iteration = iteration
@@ -301,8 +300,8 @@ class InferenceEngine:
                 effects.append(f"гипотеза «{self.kb.title(target)}» +{weight} (итого {hyp.score})")
                 card = self.kb.get(target)
                 if (card is not None and card.category == "disease" and hyp.score >= self.working_diagnosis_score
-                        and target not in memory.facts.diseases):
-                    memory.facts.diseases.add(target)
+                        and target not in memory.facts.diseases and target not in memory.facts.working_diseases):
+                    memory.facts.working_diseases.add(target)
                     memory.working_diagnoses.append(target)
                     effects.append(f"рабочий диагноз: {card.title}")
             elif name == "trigger_red_flag":

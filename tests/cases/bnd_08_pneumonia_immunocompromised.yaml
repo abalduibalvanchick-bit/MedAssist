@@ -6,6 +6,7 @@ title: Пневмония у иммунокомпрометированного 
 patient:
   age: 45
   features: [cough.productive, fever.chills]
+  diseases: [DIAG-DISEASE-003]
   params: {rr: 22, sbp: 120, dbp: 75, urea: 6, spo2: 94}
   facts: {immunocompromised: true, confusion: false}
 expect:

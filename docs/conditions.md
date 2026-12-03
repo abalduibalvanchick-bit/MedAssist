@@ -12,7 +12,8 @@
 | `{param: age, op: between, value: [18, 65]}` | диапазон включительно |
 | `{param: troponin_positive}` | булев параметр (равен true) |
 | `{fact: smoker}` | булев факт о пациенте |
-| `{disease: DIAG-DISEASE-001}` | установленный или предполагаемый диагноз |
+| `{disease: DIAG-DISEASE-001}` | установленный или выведенный рабочий диагноз |
+| `{established_disease: DIAG-DISEASE-001}` | наличие установленного диагноза во входных фактах |
 | `{redflag: DIAG-REDFLAG-001}` | сработавший красный флаг (производный факт) |
 | `{emergency: DIAG-EMERGENCY-001}` | распознанное неотложное состояние |
 | `{profile: GLB-PROFILE-002}` | принадлежность к профилю пациентов |

@@ -21,6 +21,8 @@ class InferenceGraph:
 
     def _new_node(self, key: FactKey, value, step: int, *, absent=False) -> int:
         kind, code = key
+        if kind == "established_disease":
+            kind = "disease"
         titles = {"urgency": "Срочность", "warning": "Предупреждение", "clarification": "Уточнение",
                   "route": "Маршрут из правила", "refusal": "Граница применимости"}
         label = titles.get(kind) or self.kb.label(kind, code)
@@ -55,6 +57,9 @@ class InferenceGraph:
         for key, value in self.fact_values(facts).items():
             if key not in self.active and key not in skip:
                 self.active[key] = self._new_node(key, value, 0)
+        for code in facts.diseases:
+            if ("disease", code) in self.active:
+                self.active["established_disease", code] = self.active["disease", code]
 
     @staticmethod
     def fact_values(facts: PatientFacts) -> dict[FactKey, Any]:
@@ -62,7 +67,7 @@ class InferenceGraph:
         for kind, positive, negative in (
             ("symptom", facts.symptoms, facts.denied_symptoms),
             ("feature", facts.features, facts.denied_features),
-            ("disease", facts.diseases, ()),
+            ("disease", facts.diseases | facts.working_diseases, ()),
             ("profile", facts.profiles, ()),
             ("redflag", facts.red_flags, ()),
             ("emergency", facts.emergencies, ()),

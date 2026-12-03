@@ -91,6 +91,7 @@ class PatientFacts:
     facts: dict[str, bool] = field(default_factory=dict)
     params: dict[str, float | bool] = field(default_factory=dict)
     diseases: set[str] = field(default_factory=set)
+    working_diseases: set[str] = field(default_factory=set)
     red_flags: set[str] = field(default_factory=set)
     emergencies: set[str] = field(default_factory=set)
     profiles: set[str] = field(default_factory=set)
@@ -317,6 +318,7 @@ def validate_condition(
         expected = {
             "symptom": ("symptom",),
             "disease": ("disease",),
+            "established_disease": ("disease",),
             "redflag": ("redflag",),
             "emergency": ("emergency",),
             "profile": ("profile",),
@@ -471,7 +473,11 @@ def evaluate(
     if atom == "fact":
         return record(facts.has_fact(value))
     if atom == "disease":
+        if value in facts.working_diseases:
+            return record(Truth.TRUE)
         return record(facts._in_set(facts.diseases, value))
+    if atom == "established_disease":
+        return record(Truth.TRUE if value in facts.diseases else Truth.FALSE)
     if atom == "redflag":
         return record(facts._in_set(facts.red_flags, value))
     if atom == "emergency":
@@ -565,6 +571,7 @@ def describe(node: Any, schema: Schema | None = None, labels: dict[str, str] | N
         return f"{name(value)} {node['op']} {node['value']}"
     if atom in ("scale_category", "exam_result"):
         return f"{name(value)}: {node['value']}"
-    prefixes = {"symptom": "симптом", "feature": "признак", "disease": "диагноз", "redflag": "красный флаг",
+    prefixes = {"symptom": "симптом", "feature": "признак", "disease": "диагноз",
+                "established_disease": "установленный диагноз", "redflag": "красный флаг",
                 "emergency": "неотложное состояние", "profile": "профиль"}
     return f"{prefixes.get(atom, atom)} «{name(value)}»"

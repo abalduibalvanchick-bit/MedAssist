@@ -55,7 +55,7 @@ def summarize_outcome(solution: dict[str, Any], emergency_message: str = "") -> 
                 "summary": summary, "next_step": next_step}
 
     if patient:
-        summary = ("Для проверки тревожных признаков ещё нужны данные." if provisional
+        summary = ("Для проверки тревожных признаков ещё нужны данные." if safety_pending
                    else "Введённых сведений недостаточно для выбора вида и срока помощи.")
         return {**result, "kind": "incomplete", "title": "Срочность и маршрут пока не определены",
                 "summary": summary,
@@ -70,7 +70,9 @@ def summarize_outcome(solution: dict[str, Any], emergency_message: str = "") -> 
     else:
         title = "Срочность и маршрут пока не определены"
         summary = "По введённым данным программа пока не сформировала диагностическую гипотезу."
-    if provisional:
+    if safety_pending:
         summary += " Для проверки опасных состояний ещё нужны данные."
+    elif provisional:
+        summary += " Для применения таблицы маршрутизации ещё нужны данные."
     return {**result, "kind": "incomplete", "title": title, "summary": summary,
             "next_step": "Проверьте доступные уточнения и используйте клиническую оценку для выбора дальнейших действий."}

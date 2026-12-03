@@ -1,0 +1,15 @@
+id: TYP-44
+group: typical
+title: Подтверждённая пневмония, проверены критерии амбулаторного маршрута
+patient:
+  age: 48
+  diseases: [DIAG-DISEASE-003]
+  features: [cough.productive, fever.chills]
+  denied_symptoms: [DIAG-SYMPTOM-003]
+  params: {rr: 20, sbp: 115, dbp: 75, urea: 6, spo2: 96}
+  facts: {confusion: false, immunocompromised: false}
+expect:
+  status: ok
+  route: outpatient
+  route_provisional: false
+  routing_rows: {PROT-ROUTING-004: 3}

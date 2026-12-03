@@ -94,10 +94,10 @@
   title: Тяжёлая пневмония — неотложный алгоритм
   priority: 90
   if:
-    any:
-      - {scale: PROT-SCALE-004, op: ">=", value: 3}
-      - all:
-          - {disease: DIAG-DISEASE-003}
+    all:
+      - {disease: DIAG-DISEASE-003}
+      - any:
+          - {scale: PROT-SCALE-004, op: ">=", value: 3}
           - {param: spo2, op: "<", value: 90}
   then:
     - set_urgency: emergency

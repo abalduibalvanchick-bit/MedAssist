@@ -140,7 +140,7 @@ def build_questions(memory: "Conclusions", kb: "KnowledgeBase") -> list[dict[str
     questions: list[dict[str, Any]] = []
     seen_texts: set[str] = set()
     facts = memory.facts
-    if not (facts.symptoms or facts.diseases or facts.exam_results):
+    if not (facts.symptoms or facts.diseases or facts.working_diseases or facts.exam_results):
         questions.append(_question("general", "", "Опишите основные жалобы пациента: какие симптомы, когда появились, как менялись.", []))
 
     for item in memory.clarifications:

@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from ..conditions import PatientFacts, Truth, evaluate
+from .knowledge import known_exam_results
 
 if TYPE_CHECKING:  # pragma: no cover
     from .engine import Conclusions
@@ -54,7 +55,14 @@ def describe_atom(node: dict[str, Any], facts: PatientFacts, kb: "KnowledgeBase"
     if atom == "scale_category":
         return f"{kb.title(value)}: категория {facts.scale_categories.get(value, '?')}"
     if atom == "exam_result":
-        return f"{kb.title(value)}: {facts.exam_results.get(value, '?')}"
+        result = next((item["value"] for item in known_exam_results(kb, value, facts)
+                       if item["code"] == value), "не сообщено")
+        return f"{kb.title(value)}: {result}"
+    if atom == "disease" and value in facts.working_diseases:
+        return f"рабочий диагноз: {kb.title(value)}"
+    if atom == "established_disease":
+        label = "установленный диагноз" if value in facts.diseases else "установленный диагноз не сообщён"
+        return f"{label}: {kb.title(value)}"
     prefix = {"symptom": "симптом", "disease": "диагноз", "redflag": "красный флаг",
               "emergency": "неотложное состояние", "profile": "профиль"}.get(atom, atom)
     return f"{prefix}: {kb.title(value)}"
@@ -116,7 +124,8 @@ def justify_false(node: Any, facts: PatientFacts, kb: "KnowledgeBase", *, reads=
     if "not" in node:
         return justify(node["not"], facts, kb, reads=reads)
     if "at_least" in node:
-        return [line for child in node["at_least"]["of"] for line in justify_false(child, facts, kb, reads=reads)]
+        return [line for child in node["at_least"]["of"] if evaluate(child, facts, schema) is Truth.FALSE
+                for line in justify_false(child, facts, kb, reads=reads)]
     remember_atom(node, schema, reads)
     return [describe_atom(node, facts, kb)]
 

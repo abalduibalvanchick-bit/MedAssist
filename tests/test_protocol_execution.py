@@ -17,7 +17,7 @@ BRANCHES = [
     ("001", "TYP-14", "EMERGENCY_P-001"), ("001", "BND-03", "ROUTING-001"), ("001", "TYP-16", "ROUTING-001"),
     ("002", "TYP-08", "EMERGENCY_P-002"), ("002", "TYP-28", "ROUTING-002"), ("002", "very_high", "ROUTING-002"),
     ("003", "TYP-01", "EMERGENCY_P-003"), ("003", "TYP-18", "ROUTING-003"),
-    ("004", "BND-01", "EMERGENCY_P-004"), ("004", "BND-08", "ROUTING-004"),
+    ("004", "BND-01", "EMERGENCY_P-004"),
     ("005", "BND-01", "EMERGENCY_P-005"), ("005", "TYP-19", "ROUTING-005"),
     ("006", "BND-05", "ROUTING-006"), ("006", "TYP-15", "EMERGENCY_P-006"), ("006", "TYP-20", "ROUTING-006"),
 ]

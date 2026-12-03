@@ -452,7 +452,9 @@ facts:
 condition_language:
   # known — метаатом: истинен, если сообщено значение параметра, факта или результат
   # обследования (ID карточки exam); никогда не unknown; используется в правилах запроса уточнений.
-  atoms: [symptom, feature, param, fact, disease, redflag, emergency, profile, scale, scale_category, exam_result, known]
+  # disease включает рабочий диагноз. established_disease проверяет наличие
+  # установленного диагноза во входных фактах и никогда не принимает unknown.
+  atoms: [symptom, feature, param, fact, disease, established_disease, redflag, emergency, profile, scale, scale_category, exam_result, known]
   combinators: [all, any, not, at_least]
   operators: [">", ">=", "<", "<=", "==", "!=", "between"]
   truth_values: [true, false, unknown]
@@ -565,9 +567,10 @@ machine_layer:
           action: {type: "id(routing,protocol,emergency_p,follow_up)", optional: true, implies: assesses}
       missing_policy: {type: string, enum: [skip, fail], default: skip, doc: "Что делать при отсутствии данных по параметру"}
   routing:
-    required_for_approved: [decisions, default]
+    required_for_approved: [decisions]
     fields:
       for: {type: "list[id(disease,emergency,symptom)]", implies: routing_for}
+      entry: {type: condition, optional: true, doc: "Основание для применения таблицы маршрутизации"}
       decisions:
         type: "list[object]"
         doc: "Оцениваются по порядку; срабатывает первое истинное условие"
@@ -580,6 +583,7 @@ machine_layer:
           explanation: {type: string}
       default:
         type: object
+        optional: true
         item:
           route: {type: "enum(route)"}
           actions: {type: "list[string]"}

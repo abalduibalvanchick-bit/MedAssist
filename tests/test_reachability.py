@@ -19,6 +19,7 @@ import pytest
 
 from src.conditions import PatientFacts, Truth, collect_references, evaluate
 from src.solver import load_default_kb, solve
+from tests.solver_cases import load_cases
 from tests.witness import Unsatisfiable, witness_for
 
 KB = load_default_kb()
@@ -114,6 +115,13 @@ def test_routing_row_is_reachable(card_id, row):
     условие более ранней строки, недостижима — это мёртвое знание в базе."""
     card = KB.get(card_id)
     decisions = card.metadata["decisions"]
+    # Сценарий с явно заданным ожидаемым выбором служит свидетелем, в том числе
+    # когда нужно исключить флаги, профили и диапазоны выводимой шкалы.
+    for case in load_cases():
+        if case.get("expect", {}).get("routing_rows", {}).get(card_id) == row + 1:
+            solution = solve({"patient": case["patient"]}, kb=KB)
+            if any(d["id"] == card_id and d["row"] == row for d in solution["routing"]["decisions"]):
+                return
     condition = {"all": [decisions[row]["when"], *({"not": d["when"]} for d in decisions[:row])]}
     try:
         request = witness_for(condition, KB)

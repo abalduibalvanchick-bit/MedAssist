@@ -26,9 +26,16 @@ def test_retrieval(name, role, query, target):
 
 @pytest.mark.parametrize("card", load_default_kb().category("routing"), ids=lambda card: card.id)
 def test_route_grounding(card):
-    for row, decision in [(None, card.metadata["default"]), *enumerate(card.metadata["decisions"])]:
+    rows = list(enumerate(card.metadata["decisions"]))
+    if "default" in card.metadata:
+        rows.append((None, card.metadata["default"]))
+    else:
+        assert not route_source(card.id, None, "professional")
+    for row, decision in rows:
         source, = route_source(card.id, row, "professional")
         assert source["id"] == card.id and decision["explanation"] in source["context"]
+        if decision.get("timeframe"):
+            assert decision["timeframe"] in source["context"]
         assert all(action in source["context"] for action in decision.get("actions", []))
         for role in ("student", "nursing", "patient"):
             assert not route_source(card.id, row, role)

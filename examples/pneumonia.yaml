@@ -5,10 +5,13 @@ patient:
   - cough.productive
   - fever.chills
   params:
+    temperature: 38.7
     rr: 24
     sbp: 110
     dbp: 70
     urea: 8
     spo2: 95
+  exam_results:
+    DIAG-EXAM-004: infiltrate
   facts:
     confusion: false

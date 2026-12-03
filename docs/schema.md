@@ -286,13 +286,14 @@
 | `contraindicated_when` | `condition` | нет |  |
 
 ### routing — Маршрутизация пациента
-Обязательны для approved: `decisions`, `default`
+Обязательны для approved: `decisions`
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
 | `for` | `list[id(disease,emergency,symptom)]` | да |  |
+| `entry` | `condition` | нет | Основание для применения таблицы маршрутизации |
 | `decisions` | `list[object]` | да | Оцениваются по порядку; срабатывает первое истинное условие |
-| `default` | `object` | да |  |
+| `default` | `object` | нет |  |
 
 Структура элемента `decisions`:
 

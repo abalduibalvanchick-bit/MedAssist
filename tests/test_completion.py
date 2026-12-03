@@ -129,6 +129,7 @@ def test_web_runs_example_and_reference_on_same_server():
             result = fetch("/api/solve", {"patient": demo, "answers": {"urea": "8"}})
             assert result["patient"]["params"]["urea"] == 8
             assert result["solution"]["explanation"]
+            assert result["solution"]["routing"]["route"] is None
             with_null = {**demo, "exam_results": None}
             initial = fetch("/api/solve", {"patient": with_null})["solution"]
             assert any(field["code"] == "urea" for question in initial["questions"] for field in question["inputs"])
@@ -139,10 +140,11 @@ def test_web_runs_example_and_reference_on_same_server():
                 fetch("/api/solve", {"patient": {**demo, "exam_results": []}, "answers": {"urea": 9}})
             assert invalid_exams.value.code == 400
             assert fetch("/api/reference", {"question": "Из чего состоит шкала CURB-65?"})["sources"]
-            decision = result["solution"]["routing"]["decisions"][0]
-            assert len(decision["because"]) == 1
-            assert "CURB-65" in decision["because"][0] and "= 2" in decision["because"][0]
-            assert "Сатурация" not in decision["because"][0]
+            confirmed = fetch("/api/solve", {"patient": result["patient"], "answers": {"DIAG-EXAM-004": "infiltrate"}})
+            decision = confirmed["solution"]["routing"]["decisions"][0]
+            assert any("CURB-65" in line and "= 2" in line for line in decision["because"])
+            assert any("инфильтративные изменения" in line for line in decision["because"])
+            assert not any("Сатурация" in line for line in decision["because"])
             scope = {"id": decision["id"], "row": decision["row"]}
             query = {"question": "На чём основан маршрут?", "route_source": scope}
             source, = fetch("/api/reference", query)["sources"]

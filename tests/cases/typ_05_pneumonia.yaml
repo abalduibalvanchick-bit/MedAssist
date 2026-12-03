@@ -4,7 +4,8 @@ title: Внебольничная пневмония у пожилого, CURB-6
 patient:
   age: 70
   features: [cough.productive, fever.chills]
-  params: {rr: 24, sbp: 110, dbp: 70, urea: 8, spo2: 95}
+  params: {temperature: 38.7, rr: 24, sbp: 110, dbp: 70, urea: 8, spo2: 95}
+  exam_results: {DIAG-EXAM-004: infiltrate}
   facts: {confusion: false}
 expect:
   status: ok
@@ -15,9 +16,9 @@ expect:
   scales: {PROT-SCALE-004: {value: 2, category: moderate}}
   rules_fired: [RULE-DIAG-004, RULE-DIAG-005, RULE-PHARM-009]
   warnings_from: [RULE-PHARM-009]
-  # Таблица PROT-ROUTING-004, строка 2: CURB-65 = 2 → госпитализация в течение суток.
+  # Таблица PROT-ROUTING-004, строка 2: CURB-65 = 2 → госпитализация.
   # Одышка и цианоз не сообщены — экстренная строка не исключена.
   route: hospitalization
-  route_timeframe: в течение суток
+  route_timeframe: срок определяет врач
   route_provisional: true
   routing_rows: {PROT-ROUTING-004: 2}
