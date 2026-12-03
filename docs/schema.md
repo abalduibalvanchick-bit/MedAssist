@@ -310,7 +310,9 @@
 
 | Ключ | Тип | Обяз. | Описание |
 |---|---|---|---|
+| `when` | `condition` | да | Условия применения запасного маршрута |
 | `route` | `enum(route)` | да |  |
+| `timeframe` | `string` | нет |  |
 | `actions` | `list[string]` | да |  |
 | `explanation` | `string` | да |  |
 
@@ -502,4 +504,6 @@
 | `route_severity` | `['outpatient', 'urgent_referral', 'hospitalization', 'emergency']` |
 | `route_urgency` | `{'emergency': 'emergency'}` |
 | `urgency_route` | `{'emergency': 'emergency'}` |
+| `emergency_timeframe` | `немедленно` |
+| `route_timeframe_order` | `['немедленно', 'в течение суток', '24–72 часа', 'в течение недели', 'до 2 недель', '2–4 недели', 'срок определяет врач', 'плановая госпитализация']` |
 | `route_labels` | `{'outpatient': 'амбулаторное ведение', 'urgent_referral': 'срочное направление к специалисту', 'hospitalization': 'госпитализация', 'emergency': 'экстренная помощь'}` |

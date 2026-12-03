@@ -59,6 +59,7 @@ indicates:
 - DIAG-DISEASE-006
 action: PROT-EMERGENCY_P-002
 sources:
+- Umpierrez G.E. et al. Hyperglycemic Crises in Adults With Diabetes. Diabetes Care, 2024. https://doi.org/10.2337/dci24-0032
 - Алгоритмы специализированной медицинской помощи больным сахарным диабетом / Под ред. И.И. Дедова, М.В. Шестаковой, А.Ю. Майорова. — 11-й выпуск. — М., 2023.
 - Dhatariya K.K. et al. Diabetic ketoacidosis. Nat Rev Dis Primers. 2020;6:40.
 - 'American Diabetes Association. Standards of Care in Diabetes — 2025. Section 16: Diabetes Care in the Hospital (hyperglycemic crises).'
@@ -79,7 +80,7 @@ disclaimer: true
 > ⚕️ **Дисклеймер**: Информация носит справочный характер. Красный флаг указывает на необходимость срочной клинической оценки.
 
 ## Определение
-Диабетический кетоацидоз – острое, жизнеугрожающее осложнение диабета, характеризующееся гипергликемией > 13.9 ммоль/л, метаболическим ацидозом (pH < 7.3) и наличием кетоновых тел в крови/моче. Характерен для СД1, но может встречаться и при СД2 в состоянии тяжёлого стресса (инфекция, инфаркт, панкреатит, отмена терапии).
+Диабетический кетоацидоз — острое осложнение, при котором сочетаются диабет или гипергликемия, кетоз и метаболический ацидоз. Машиночитаемое условие карточки выделяет признаки для экстренной оценки. Для установления ДКА нужны все диагностические составляющие, включая подтверждение ацидоза.
 
 ## Клиническое значение
 ДКА при СД2 возникает реже, чем при СД1, но требует неотложной госпитализации и интенсивной терапии из-за риска отёка мозга, полиорганной недостаточности и летального исхода.
@@ -111,6 +112,7 @@ disclaimer: true
 - [[DIAG-EMERGENCY-004]] Гиперосмолярное гипергликемическое состояние
 
 ## Источники
-1. Алгоритмы специализированной медицинской помощи больным сахарным диабетом / Под ред. И.И. Дедова, М.В. Шестаковой, А.Ю. Майорова. — 11-й выпуск. — М., 2023.
-2. Dhatariya K.K. et al. Diabetic ketoacidosis. Nat Rev Dis Primers. 2020;6:40.
-3. American Diabetes Association. Standards of Care in Diabetes — 2025. Section 16: Diabetes Care in the Hospital (hyperglycemic crises).
+1. Umpierrez G.E. et al. Hyperglycemic Crises in Adults With Diabetes. Diabetes Care, 2024. https://doi.org/10.2337/dci24-0032
+2. Алгоритмы специализированной медицинской помощи больным сахарным диабетом / Под ред. И.И. Дедова, М.В. Шестаковой, А.Ю. Майорова. — 11-й выпуск. — М., 2023.
+3. Dhatariya K.K. et al. Diabetic ketoacidosis. Nat Rev Dis Primers. 2020;6:40.
+4. American Diabetes Association. Standards of Care in Diabetes — 2025. Section 16: Diabetes Care in the Hospital (hyperglycemic crises).

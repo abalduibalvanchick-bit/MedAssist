@@ -1,0 +1,16 @@
+id: BND-15
+group: boundary
+title: Диабет и острое нарушение сознания без достаточных признаков ГГС или ДКА
+patient:
+  age: 44
+  facts: {known_diabetes: true, confusion: true}
+  params: {glucose: 28}
+expect:
+  status: ok
+  urgency: emergency
+  absent_emergencies: [DIAG-EMERGENCY-004]
+  absent_red_flags: [DIAG-REDFLAG-004]
+  rules_fired: [RULE-PROT-003]
+  route: emergency
+  route_timeframe: немедленно
+  routing_rows: {PROT-ROUTING-002: 2}

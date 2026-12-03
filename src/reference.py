@@ -295,7 +295,9 @@ def route_source(card_id, row, role, kb_root=None):
         return []
     if not decision:
         return []
-    parts = [decision.get("explanation"), decision.get("timeframe"), *decision.get("actions", [])]
+    timeframe = (kb.schema.solver_setting("emergency_timeframe", "немедленно")
+                 if decision.get("route") == "emergency" else decision.get("timeframe"))
+    parts = [decision.get("explanation"), timeframe, *decision.get("actions", [])]
     text = "\n".join(part for part in parts if part)
     if not text:
         return []

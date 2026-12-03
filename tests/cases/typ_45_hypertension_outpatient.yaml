@@ -1,0 +1,13 @@
+id: TYP-45
+group: typical
+title: Установленная гипертензия, низкий риск и отсутствие критериев более срочного маршрута
+patient:
+  age: 44
+  diseases: [DIAG-DISEASE-001]
+  params: {sbp: 140, dbp: 90}
+  facts: {smoker: false, known_diabetes: false}
+expect:
+  status: ok
+  route: outpatient
+  route_provisional: false
+  routing_rows: {PROT-ROUTING-001: 3}

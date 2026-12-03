@@ -1,0 +1,15 @@
+id: TYP-47
+group: typical
+title: Установленная ИБС, первый функциональный класс и низкий риск
+patient:
+  age: 44
+  diseases: [DIAG-DISEASE-002]
+  params: {ccs_class: 1, lvef: 60, troponin_positive: false}
+  denied_symptoms: [DIAG-SYMPTOM-002]
+  facts: {prior_mi: false, heart_failure: false, known_diabetes: false, refractory_angina: false}
+  exam_results: {DIAG-EXAM-002: normal, DIAG-EXAM-007: negative}
+expect:
+  status: ok
+  route: outpatient
+  route_provisional: false
+  routing_rows: {PROT-ROUTING-003: 4}

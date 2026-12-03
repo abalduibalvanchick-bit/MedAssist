@@ -1,0 +1,16 @@
+id: TYP-48
+group: typical
+title: Установленная астма, хороший контроль по ACT и проверены признаки обострения
+patient:
+  age: 44
+  diseases: [DIAG-DISEASE-004]
+  params: {act_q1: 5, act_q2: 5, act_q3: 5, act_q4: 5, act_q5: 5, pef_percent: 86, spo2: 96, rr: 16}
+  denied_symptoms: [DIAG-SYMPTOM-003, DIAG-SYMPTOM-009]
+  denied_features: [dyspnea.unable_full_sentences, wheezing.reliever_unresponsive, wheezing.silent_chest]
+  facts: {confusion: false, frequent_exacerbations: false}
+  exam_results: {DIAG-EXAM-017: normal}
+expect:
+  status: ok
+  route: outpatient
+  route_provisional: false
+  routing_rows: {PROT-ROUTING-005: 4}

@@ -17,14 +17,16 @@
        для каждой строки:
            истинно    → выбрать строку, закончить
            неизвестно → нерешённые += строка
-       ничего не выбрано → маршрут по умолчанию, если он предусмотрен
+       запасная строка требует истинного условия и исключённых более тяжёлых строк
        предварительно := есть нерешённая строка тяжелее выбранной
 
    Предварительный маршрут не скрывает более тяжёлый вариант: решатель задаёт
    вопрос с полями ввода, ответ на который подтверждает или исключает его.
 
 3. Итог. Итоговый маршрут — самый тяжёлый из маршрутов карточек и действий
-   route правил. Маршрут повышает срочность по solver.route_urgency; экстренная
+   route правил. При одинаковом виде маршрута берётся ближайший срок.
+   Амбулаторный маршрут требует исключения более тяжёлых вариантов.
+   Маршрут повышает срочность по solver.route_urgency; экстренная
    срочность без экстренного маршрута даёт экстренный маршрут (solver.urgency_route).
    Следующие шаги выбранной строки (next: протокол, алгоритм неотложной помощи)
    добавляются в дальнейшие действия.
@@ -79,21 +81,31 @@ class RoutingResult:
     decisions: list[RouteDecision] = field(default_factory=list)
     questions: list[dict[str, Any]] = field(default_factory=list)
     unresolved: list[dict[str, Any]] = field(default_factory=list)
-    entry_pending: bool = False
 
     severity: list[str] = field(default_factory=lambda: list(_DEFAULT_SEVERITY), repr=False)
+    timeframe_order: list[str] = field(default_factory=list, repr=False)
 
     @property
     def provisional(self) -> bool:
-        """Итог предварительный, если хотя бы одна карточка не исключила маршрут тяжелее итогового."""
-        return (self.entry_pending and self.route is None) or any(
-            _sev_index(self.severity, u["route"]) > _sev_index(self.severity, self.route)
+        """Итог предварительный, пока возможен более тяжёлый маршрут или более ранний срок."""
+        return any(
+            _priority(self.severity, self.timeframe_order, u["route"], u["timeframe"])
+            > _priority(self.severity, self.timeframe_order, self.route, self.timeframe)
             for u in self.unresolved
         )
 
 
 def _sev_index(order: list[str], route: str | None) -> int:
     return order.index(route) if route in order else -1
+
+
+def _priority(severity, timeframe_order, route, timeframe):
+    duration_rank = timeframe_order.index(timeframe) if timeframe in timeframe_order else len(timeframe_order)
+    return _sev_index(severity, route), -duration_rank
+
+
+def _timeframe(schema, route, timeframe=""):
+    return schema.solver_setting("emergency_timeframe", "немедленно") if route == "emergency" else timeframe
 
 
 def _activation(card, memory: "Conclusions") -> list[str]:
@@ -107,28 +119,39 @@ def _activation(card, memory: "Conclusions") -> list[str]:
     return list(dict.fromkeys(reasons))
 
 
-def _decide(card, memory: "Conclusions", kb: "KnowledgeBase", severity: list[str],
+def _decide(card, memory: "Conclusions", kb: "KnowledgeBase", result: RoutingResult,
             entry_evidence: list[str]) -> RouteDecision:
     schema = kb.schema
     unresolved: list[dict[str, Any]] = []
     chosen: dict[str, Any] | None = None
     row: int | None = None
-    for index, decision in enumerate(card.metadata.get("decisions") or []):
-        truth = evaluate(decision["when"], memory.facts, schema)
+    rows = list(enumerate(card.metadata["decisions"]))
+    fallback = card.metadata.get("default")
+    if fallback and fallback.get("when"):
+        rows.append((None, fallback))
+    for index, decision in rows:
+        condition = decision["when"]
+        route = decision["route"]
+        timeframe = _timeframe(schema, route, decision.get("timeframe", ""))
+        truth = evaluate(condition, memory.facts, schema)
         if truth is Truth.TRUE:
-            chosen, row = decision, index
+            if not (unresolved and (index is None or route == "outpatient")):
+                chosen, row = decision, index
             break
         if truth is Truth.UNKNOWN:
-            unresolved.append({"row": index, "route": decision["route"], "when": decision["when"]})
+            unresolved.append({"row": index, "route": route, "timeframe": timeframe, "when": condition})
     if chosen is not None:
         because = justify(chosen["when"], memory.facts, kb)
     else:
-        chosen = card.metadata.get("default") or {}
-        because = (["Ни одна строка таблицы не подтверждена. Применён маршрут по умолчанию."] if chosen
-                   else ["Ни одна строка таблицы не подтверждена."])
-    heavier = [u for u in unresolved if _sev_index(severity, u["route"]) > _sev_index(severity, chosen.get("route"))]
+        chosen = {}
+        because = ["Для выбора строки недостаточно подтверждённых условий."]
+    route = chosen.get("route")
+    timeframe = _timeframe(schema, route, chosen.get("timeframe", ""))
+    priority = _priority(result.severity, result.timeframe_order, route, timeframe)
+    heavier = [u for u in unresolved
+               if _priority(result.severity, result.timeframe_order, u["route"], u["timeframe"]) > priority]
     return RouteDecision(
-        card_id=card.id, title=card.title, route=chosen.get("route"), timeframe=str(chosen.get("timeframe", "")),
+        card_id=card.id, title=card.title, route=route, timeframe=timeframe,
         actions=list(chosen.get("actions") or []), explanation=str(chosen.get("explanation", "")), row=row,
         next=list(chosen.get("next") or []), because=[*entry_evidence, *because], unresolved=heavier,
     )
@@ -156,8 +179,11 @@ def select_routes(memory: "Conclusions", kb: "KnowledgeBase") -> RoutingResult:
     schema = kb.schema
     severity = list(schema.solver_setting("route_severity", _DEFAULT_SEVERITY))
     route_urgency = dict(schema.solver_setting("route_urgency", {}))
+    timeframe_urgency = schema.solver_setting("route_timeframe_urgency", {})
+    timeframe_order = schema.solver_setting("route_timeframe_order", [])
+    emergency_timeframe = schema.solver_setting("emergency_timeframe", "немедленно")
     labels = dict(schema.solver_setting("route_labels", {}))
-    result = RoutingResult(severity=severity)
+    result = RoutingResult(severity=severity, timeframe_order=timeframe_order)
     if memory.refusal is not None:
         return result
     iteration = memory.iterations + 1
@@ -169,7 +195,10 @@ def select_routes(memory: "Conclusions", kb: "KnowledgeBase") -> RoutingResult:
         if not reasons and entry_state is not Truth.TRUE:
             continue
         if entry_state is Truth.UNKNOWN:
-            result.entry_pending = True
+            possible = _decide(card, memory, kb, result, [])
+            result.unresolved.extend(possible.unresolved)
+            if possible.route:
+                result.unresolved.append({"route": possible.route, "timeframe": possible.timeframe})
             inputs = _routing_inputs([entry], memory, kb)
             if inputs:
                 result.questions.append({
@@ -185,12 +214,12 @@ def select_routes(memory: "Conclusions", kb: "KnowledgeBase") -> RoutingResult:
                         ["Условие применения таблицы не выполнено."], iteration)
             continue
         evidence = justify(entry, memory.facts, kb) if entry else []
-        decision = _decide(card, memory, kb, severity, evidence)
+        decision = _decide(card, memory, kb, result, evidence)
         decision.activated_by = reasons
         effects = ["Маршрут по этой таблице пока не определён."]
         if decision.route is not None:
             result.decisions.append(decision)
-            effects = [f"маршрут: {labels.get(decision.route, decision.route)}"
+            effects = [f"строка таблицы: {labels.get(decision.route, decision.route)}"
                        + (f", {decision.timeframe}" if decision.timeframe else "")]
         result.unresolved.extend(decision.unresolved)
         if decision.provisional:
@@ -206,27 +235,38 @@ def select_routes(memory: "Conclusions", kb: "KnowledgeBase") -> RoutingResult:
         if decision.provisional:
             inputs = _routing_inputs((item["when"] for item in decision.unresolved), memory, kb)
             if inputs:
-                worst = max(decision.unresolved, key=lambda u: _sev_index(severity, u["route"]))
+                worst = max(decision.unresolved, key=lambda u: _priority(severity, timeframe_order, u["route"], u["timeframe"]))
+                text = (f"Для проверки более срочного варианта «{labels.get(worst['route'], worst['route'])}» "
+                        f"({card.title.split(': ', 1)[-1]}), уточните данные."
+                        if decision.route else "Уточните данные для выбора маршрута.")
                 result.questions.append({
                     "kind": "routing", "source": card.id, "inputs": inputs, "ask": [label_of(i) for i in inputs],
-                    "text": f"Чтобы исключить маршрут «{labels.get(worst['route'], worst['route'])}» "
-                            f"({card.title.split(': ', 1)[-1]}), уточните данные.",
+                    "text": text,
                 })
 
     # Итоговый маршрут: самый тяжёлый из карточек и действий route правил.
     candidates = [(d.route, d.timeframe, d.card_id) for d in result.decisions]
-    candidates += [(r["route"], r.get("timeframe", ""), r["source"]) for r in memory.routes]
+    candidates += [(r["route"], emergency_timeframe if r["route"] == "emergency" else r.get("timeframe", ""),
+                    r["source"]) for r in memory.routes]
     urgency_route = dict(schema.solver_setting("urgency_route", {})).get(memory.urgency)
     if urgency_route:
         reasons = [s["source"] for s in memory.urgency_sources if s["level"] == memory.urgency]
-        candidates += [(urgency_route, "немедленно", reasons[0] if reasons else "urgency")]
+        candidates += [(urgency_route, emergency_timeframe, reasons[0] if reasons else "urgency")]
     if candidates:
         top = max(_sev_index(severity, c[0]) for c in candidates)
         best = [c for c in candidates if _sev_index(severity, c[0]) == top]
-        result.route = best[0][0]
+        route = best[0][0]
+        if route == "outpatient" and any(_sev_index(severity, pending["route"]) > top for pending in result.unresolved):
+            result.decisions = [d for d in result.decisions if d.route != "outpatient"]
+            record_step(memory, "routing", best[0][2], "Итоговый маршрут",
+                        ["Остаются неизвестные условия более срочного маршрута."],
+                        ["Итоговый маршрут пока не определён."], iteration)
+            return result
+        best.sort(key=lambda c: _priority(severity, timeframe_order, c[0], c[1]), reverse=True)
+        result.route = route
         result.timeframe = next((c[1] for c in best if c[1]), "")
         result.sources = list(dict.fromkeys(c[2] for c in best))
-        level = route_urgency.get(result.route)
+        level = route_urgency.get(result.route) or timeframe_urgency.get(result.timeframe)
         if level:
             effects: list[str] = []
             raise_urgency(memory, level, result.sources[0],

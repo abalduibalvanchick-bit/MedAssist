@@ -318,7 +318,7 @@ def validate_condition(
         expected = {
             "symptom": ("symptom",),
             "disease": ("disease",),
-            "established_disease": ("disease",),
+            "established_disease": ("disease", "emergency"),
             "redflag": ("redflag",),
             "emergency": ("emergency",),
             "profile": ("profile",),

@@ -1,0 +1,15 @@
+id: TYP-49
+group: typical
+title: Установленная мигрень, редкие приступы и подтверждённая низкая оценка MIDAS
+patient:
+  age: 44
+  diseases: [DIAG-DISEASE-005]
+  params: {midas_q1: 0, midas_q2: 0, midas_q3: 0, midas_q4: 0, midas_q5: 0, migraine_days_per_month: 1}
+  denied_symptoms: [DIAG-SYMPTOM-001, DIAG-SYMPTOM-010]
+  denied_features: [headache.over_72h]
+  facts: {confusion: false}
+expect:
+  status: ok
+  route: outpatient
+  route_provisional: false
+  routing_rows: {PROT-ROUTING-006: 4}

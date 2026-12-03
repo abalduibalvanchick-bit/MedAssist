@@ -19,4 +19,4 @@ expect:
   route: urgent_referral
   route_timeframe: до 2 недель
   route_provisional: true
-  routing_rows: {PROT-ROUTING-002: 2}
+  routing_rows: {PROT-ROUTING-002: 3}

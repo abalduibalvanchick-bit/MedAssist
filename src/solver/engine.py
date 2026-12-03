@@ -230,6 +230,8 @@ class InferenceEngine:
             if card.id in target:
                 continue
             condition = card.metadata.get(field_name)
+            if category == "emergency" and card.id in memory.facts.diseases:
+                condition = {"established_disease": card.id}
             if not condition or evaluate(condition, memory.facts, self.schema) is not Truth.TRUE:
                 continue
             reads = [] if self.graph is not None else None

@@ -1,0 +1,13 @@
+id: TYP-46
+group: typical
+title: Установленный диабет, гликемия оценена и риск осложнений низкий
+patient:
+  age: 44
+  diseases: [DIAG-DISEASE-006]
+  params: {glucose: 6, hba1c: 6.2, sbp: 120, bmi: 23, diabetes_duration_years: 3, egfr: 90, microalbuminuria: false, ketones_positive: false}
+  facts: {confusion: false, smoker: false, prior_cv_event: false}
+expect:
+  status: ok
+  route: outpatient
+  route_provisional: false
+  routing_rows: {PROT-ROUTING-002: 4}

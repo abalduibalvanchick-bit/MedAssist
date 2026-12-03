@@ -35,17 +35,14 @@
 
 - id: RULE-PROT-003
   domain: prot
-  title: Лихорадка со спутанностью сознания
+  title: Острое нарушение сознания
   priority: 90
-  if:
-    all:
-      - {symptom: DIAG-SYMPTOM-004}
-      - {fact: confusion}
+  if: {fact: confusion}
   then:
     - set_urgency: emergency
     - route: {value: emergency, timeframe: немедленно}
-  source_cards: [DIAG-SYMPTOM-004, PROT-SCALE-004, PROT-EMERGENCY_P-004]
-  explanation: Нарушение сознания при лихорадке — признак сепсиса, тяжёлой пневмонии или нейроинфекции.
+  source_cards: [GLB-PROFILE-001, DIAG-EXAM-005, PROT-ROUTING-002]
+  explanation: Острое нарушение сознания требует немедленной оценки и установления причины.
 
 - id: RULE-PROT-004
   domain: prot
@@ -65,14 +62,16 @@
 
 - id: RULE-PROT-005
   domain: prot
-  title: Хроническая мигрень
+  title: Частые мигренозные дни при установленном диагнозе
   priority: 50
-  if: {param: migraine_days_per_month, op: ">=", value: 15}
+  if:
+    all:
+      - {established_disease: DIAG-DISEASE-005}
+      - {param: migraine_days_per_month, op: ">=", value: 15}
   then:
-    - route: {value: urgent_referral, timeframe: "2–4 недели"}
     - apply_protocol: PROT-PROTOCOL-006
   source_cards: [DIAG-DISEASE-005, PROT-ROUTING-006, PROT-PROTOCOL-006]
-  explanation: Головная боль 15 и более дней в месяц соответствует хронической мигрени и требует ведения неврологом.
+  explanation: При частых мигренозных днях у пациента с установленной мигренью применяется протокол. Маршрут и срок определяет таблица маршрутизации мигрени.
 
 - id: RULE-PROT-006
   domain: prot
@@ -138,3 +137,30 @@
     - recommend_exam: {target: DIAG-EXAM-016, role: stratifies}
   source_cards: [PROT-PROTOCOL-002, DIAG-EXAM-011, DIAG-EXAM-015, DIAG-EXAM-016]
   explanation: СКФ, альбуминурия и липидный профиль определяются при установлении диагноза и ежегодно (ADA 2025); до лабораторного подтверждения диабета скрининг осложнений не назначается.
+
+- id: RULE-PROT-010
+  domain: prot
+  title: Повышение калия требует ускоренной проверки
+  priority: 85
+  if:
+    all:
+      - {param: potassium, op: ">=", value: 6}
+      - {param: potassium, op: "<", value: 6.5}
+  then:
+    - set_urgency: urgent
+    - route: {value: urgent_referral, timeframe: "в течение суток"}
+    - recommend_exam: {target: DIAG-EXAM-013, role: confirms}
+  source_cards: [DIAG-EXAM-013]
+  explanation: При таком результате в амбулаторных условиях требуется проверка калия в течение суток. При остром ухудшении или остром повреждении почек оценивается необходимость госпитализации.
+
+- id: RULE-PROT-011
+  domain: prot
+  title: Выраженное повышение калия требует экстренной оценки
+  priority: 90
+  if: {param: potassium, op: ">=", value: 6.5}
+  then:
+    - set_urgency: emergency
+    - route: {value: emergency, timeframe: немедленно}
+    - recommend_exam: {target: DIAG-EXAM-002, role: stratifies}
+  source_cards: [DIAG-EXAM-013, DIAG-EXAM-002]
+  explanation: При калии 6,5 ммоль/л и выше нужна немедленная оценка в стационаре.

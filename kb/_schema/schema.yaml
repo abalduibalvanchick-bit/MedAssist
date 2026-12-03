@@ -386,7 +386,7 @@ facts:
   on_anticoagulants:    {label: "Принимает антикоагулянты"}
   nsaid_use:            {label: "Принимает НПВС"}
   recent_surgery:       {label: "Недавняя операция или травма"}
-  confusion:            {label: "Спутанность или угнетение сознания", derived_from: {param: gcs, op: "<", value: 15}}
+  confusion:            {label: "Острая спутанность или угнетение сознания", derived_from: {param: gcs, op: "<", value: 15}}
   known_hypertension:   {label: "Ранее установленная артериальная гипертензия", implies_disease: DIAG-DISEASE-001}
   known_diabetes:       {label: "Ранее установленный сахарный диабет", implies_disease: DIAG-DISEASE-006}
   known_ihd:            {label: "Ранее установленная ИБС", implies_disease: DIAG-DISEASE-002}
@@ -585,7 +585,9 @@ machine_layer:
         type: object
         optional: true
         item:
+          when: {type: condition, doc: "Условия применения запасного маршрута"}
           route: {type: "enum(route)"}
+          timeframe: {type: string, optional: true}
           actions: {type: "list[string]"}
           explanation: {type: string}
   protocol:
@@ -812,13 +814,14 @@ solver:
   question_weights: {emergency: 8, urgent: 4, routing: 2, scale: 2, protocol: 2, therapy: 2, clarification: 2, hypothesis: 1}
   # Маршрутизация (модуль routing): тяжесть маршрутов по возрастанию, минимальная
   # срочность, которую задаёт маршрут, маршрут, который следует из срочности,
-  # и подписи маршрутов для вывода пользователю. Срочность однозначно следует только
-  # из экстренного маршрута: срок направления и госпитализации различается по
-  # нозологиям (24–72 часа при АГ, 2–4 недели при ИБС, плановая госпитализация)
-  # и задаётся полем timeframe строки таблицы решений.
+  # и подписи маршрутов для вывода пользователю. Срочность задаёт экстренный
+  # маршрут или отдельно помеченный срок. Срок указывается полем timeframe.
   route_severity: [outpatient, urgent_referral, hospitalization, emergency]
   route_urgency: {emergency: emergency}
   urgency_route: {emergency: emergency}
+  route_timeframe_urgency: {срочно: urgent}
+  emergency_timeframe: немедленно
+  route_timeframe_order: [немедленно, срочно, в течение суток, 24–72 часа, в течение недели, до 2 недель, 2–4 недели, срок определяет врач, плановая госпитализация]
   route_labels:
     outpatient: амбулаторное ведение
     urgent_referral: срочное направление к специалисту

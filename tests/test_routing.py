@@ -9,6 +9,8 @@ from tests.solver_cases import load_cases
 
 KB = load_default_kb()
 CASES = load_cases()
+PATIENTS = {case["id"]: case["patient"] for case in CASES}
+ROUTING_CARDS = KB.category("routing")
 
 
 def _chosen_rows() -> set[tuple[str, object]]:
@@ -24,7 +26,7 @@ def test_every_routing_row_and_default_is_covered_by_a_scenario():
     """Критерий готовности T1: каждая строка каждой таблицы и маршрут по умолчанию — в сценарии."""
     covered = _chosen_rows()
     missing = []
-    for card in KB.category("routing"):
+    for card in ROUTING_CARDS:
         rows = list(range(len(card.metadata["decisions"])))
         if "default" in card.metadata:
             rows.append("default")
@@ -35,6 +37,132 @@ def test_every_routing_row_and_default_is_covered_by_a_scenario():
 
 
 PNEUMONIA = {"patient": next(case["patient"] for case in CASES if case["id"] == "TYP-05")}
+
+
+@pytest.mark.parametrize("card", ROUTING_CARDS, ids=lambda card: card.id)
+@pytest.mark.parametrize("role", ["professional", "patient"])
+def test_known_diagnosis_without_severity_does_not_select_outpatient(card, role):
+    result = solve({"patient": {"age": 44, "diseases": card.metadata["for"]}}, kb=KB, role=role)
+    assert result["routing"]["route"] is None
+    assert result["routing"]["provisional"]
+    if role == "professional":
+        assert result["routing"]["decisions"] == []
+        assert any(q["kind"] == "routing" and q["source"] == card.id and q["inputs"] for q in result["questions"])
+
+
+@pytest.mark.parametrize("card", KB.category("emergency"), ids=lambda card: card.id)
+def test_explicit_emergency_diagnosis_is_used_even_without_reentering_symptoms(card):
+    result = solve({"patient": {"age": 44, "diseases": [card.id]}}, kb=KB)
+    assert (result["routing"]["route"], result["routing"]["timeframe"]) == ("emergency", "немедленно")
+    assert result["urgency"]["level"] == "emergency"
+    assert any(item["id"] == card.id for item in result["emergencies"])
+
+
+def test_reported_diagnosis_is_used_when_history_checkbox_disagrees():
+    patient = {"age": 44, "diseases": ["DIAG-DISEASE-001", "DIAG-DISEASE-006"],
+               "facts": {"known_diabetes": False, "smoker": False}, "params": {"sbp": 140, "dbp": 90}}
+    result = solve({"patient": patient}, kb=KB)
+    scale = next(item for item in result["scales"] if item["id"] == "PROT-SCALE-001")
+    assert next(item["points"] for item in scale["items"] if item["code"] == "diabetes") == 1
+    assert any(issue["code"] == "INCONSISTENT_FACT" for issue in result["input_issues"])
+
+
+@pytest.mark.parametrize("case_id", ["TYP-02", "TYP-03", "TYP-07", "TYP-33", "TYP-37", "BND-12"])
+def test_unconfirmed_working_diagnosis_never_selects_disease_specific_route(case_id):
+    result = solve({"patient": PATIENTS[case_id]}, kb=KB)
+    assert result["working_diagnoses"]
+    assert result["routing"]["route"] is None
+    assert result["routing"]["decisions"] == []
+
+
+def test_migraine_frequency_alone_never_selects_a_route():
+    result = solve({"patient": {"age": 35, "params": {"migraine_days_per_month": 18}}}, kb=KB)
+    assert result["routing"]["route"] is None
+    assert "RULE-PROT-005" not in result["fired_rules"]
+
+
+def test_pregnancy_and_suspected_diabetes_do_not_trigger_chronic_diabetes_routes():
+    patient = PATIENTS["TYP-07"] | {"sex": "female", "facts": {"pregnant": True},
+                                   "params": PATIENTS["TYP-07"]["params"] | {"egfr": 25}}
+    result = solve({"patient": patient}, kb=KB)
+    assert any(d["id"] == "DIAG-DISEASE-006" for d in result["working_diagnoses"])
+    assert result["routing"]["route"] is None
+    assert not {"RULE-PHARM-001", "RULE-PHARM-011"} & set(result["fired_rules"])
+
+
+@pytest.mark.parametrize("glucose", [None, 25, 28, 30])
+def test_acute_confusion_has_same_emergency_route_without_claiming_hyperglycemic_crisis(glucose):
+    patient = PATIENTS["BND-15"] | {"params": {"glucose": glucose} if glucose is not None else {}}
+    result = solve({"patient": patient}, kb=KB)
+    assert (result["routing"]["route"], result["routing"]["timeframe"]) == ("emergency", "немедленно")
+    assert result["routing"]["decisions"][0]["row"] == 1
+    assert not any(p["id"] == "PROT-EMERGENCY_P-002" for p in result["protocols"])
+
+
+def test_asthma_pef_boundary_is_same_for_route_and_emergency_protocol():
+    patient = PATIENTS["TYP-48"] | {"params": PATIENTS["TYP-48"]["params"] | {"pef_percent": 50},
+                                   "exam_results": {}, "denied_symptoms": []}
+    result = solve({"patient": patient}, kb=KB)
+    assert result["routing"]["route"] == "emergency"
+    assert any(d["id"] == "PROT-ROUTING-005" and d["row"] == 0 for d in result["routing"]["decisions"])
+    assert any(p["id"] == "PROT-EMERGENCY_P-005" and p["status"] == "applicable" for p in result["protocols"])
+
+
+def test_unknown_earlier_referral_leaves_longer_deadline_provisional():
+    patient = PATIENTS["TYP-48"] | {
+        "facts": {"confusion": False, "frequent_exacerbations": True},
+        "params": {k: v for k, v in PATIENTS["TYP-48"]["params"].items() if k != "pef_percent"},
+    }
+    routing = solve({"patient": patient}, kb=KB)["routing"]
+    assert (routing["route"], routing["timeframe"]) == ("urgent_referral", "2–4 недели")
+    assert routing["provisional"]
+    assert any(pending["row"] == 1 and pending["route"] == "urgent_referral"
+               for pending in routing["decisions"][0]["unresolved"])
+
+
+def test_pending_pneumonia_assessment_blocks_outpatient_route_of_other_disease():
+    base = PATIENTS["TYP-45"]
+    patient = base | {"age": 70, "features": ["cough.productive", "fever.chills"],
+                      "params": base["params"] | {"temperature": 38.7, "rr": 24, "urea": 8, "spo2": 95},
+                      "facts": base["facts"] | {"confusion": False}}
+    result = solve({"patient": patient}, kb=KB)
+    assert result["routing"]["route"] is None
+    assert result["routing"]["provisional"]
+    assert any(q["kind"] == "routing" and q["source"] == "PROT-ROUTING-004" for q in result["questions"])
+
+
+def test_competing_referrals_report_shortest_deadline_and_its_source():
+    patient = PATIENTS["BND-03"] | {"sex": "female", "facts": {
+        "pregnant": True, "known_hypertension": True, "known_diabetes": True, "smoker": True,
+    }, "params": {"sbp": 165, "dbp": 96}}
+    routing = solve({"patient": patient}, kb=KB)["routing"]
+    assert (routing["route"], routing["timeframe"]) == ("urgent_referral", "в течение суток")
+    assert routing["sources"][0] == "RULE-GLB-002"
+    assert {"RULE-PHARM-011", "PROT-ROUTING-001"} <= set(routing["sources"])
+
+
+@pytest.mark.parametrize("potassium, expected", [
+    (5.9, (None, "")),
+    (6.0, ("urgent_referral", "в течение суток")),
+    (6.4, ("urgent_referral", "в течение суток")),
+    (6.5, ("emergency", "немедленно")),
+])
+def test_potassium_changes_urgency_independently_of_disease(potassium, expected):
+    result = solve({"patient": {"age": 44, "params": {"potassium": potassium}}}, kb=KB)
+    assert (result["routing"]["route"], result["routing"]["timeframe"]) == expected
+
+
+def test_unconfirmed_diabetes_does_not_count_as_comorbidity_in_routing_scales():
+    patient = {"age": 62, "diseases": ["DIAG-DISEASE-001", "DIAG-DISEASE-002"],
+               "params": {"sbp": 140, "dbp": 90, "glucose": 12.5, "ccs_class": 1, "lvef": 55, "troponin_positive": False},
+               "facts": {"known_diabetes": False, "smoker": False, "prior_mi": False,
+                         "heart_failure": False, "refractory_angina": False},
+               "symptoms": ["DIAG-SYMPTOM-006", "DIAG-SYMPTOM-007"]}
+    result = solve({"patient": patient}, kb=KB)
+    assert any(d["id"] == "DIAG-DISEASE-006" for d in result["working_diagnoses"])
+    for scale_id in ("PROT-SCALE-001", "PROT-SCALE-003"):
+        scale = next(item for item in result["scales"] if item["id"] == scale_id)
+        assert next(item["points"] for item in scale["items"] if item["code"] == "diabetes") == 0
 
 
 def test_pneumonia_curb2_elderly_is_hospitalized():

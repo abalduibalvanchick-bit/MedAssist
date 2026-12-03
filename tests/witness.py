@@ -181,9 +181,10 @@ class Witness:
             # Отрицание выводимой сущности обеспечивается тем, что её условие не выполнено;
             # жадный свидетель не добавляет ничего, что её вызывает.
             return
-        if "disease" in node:
-            if node["disease"] not in self._list("diseases"):
-                self._list("diseases").append(node["disease"])
+        if "disease" in node or "established_disease" in node:
+            disease = node.get("disease") or node["established_disease"]
+            if disease not in self._list("diseases"):
+                self._list("diseases").append(disease)
             return
         if "redflag" in node:
             self.satisfy(kb.get(node["redflag"]).metadata["triggers"])

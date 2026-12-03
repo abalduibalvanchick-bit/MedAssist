@@ -1,7 +1,7 @@
 ---
 id: DIAG-EMERGENCY-004
 schema_version: 2
-title: Гиперосмолярное гипергликемическое состояние (ГГС)
+title: Подозрение на гиперосмолярное гипергликемическое состояние (ГГС)
 domain: diag
 category: emergency
 body_system:
@@ -49,6 +49,7 @@ criteria:
 emergency_protocol: PROT-EMERGENCY_P-002
 time_critical: true
 sources:
+- Umpierrez G.E. et al. Hyperglycemic Crises in Adults With Diabetes. Diabetes Care, 2024. https://doi.org/10.2337/dci24-0032
 - Алгоритмы специализированной медицинской помощи больным сахарным диабетом / Под ред. И.И. Дедова, М.В. Шестаковой, А.Ю. Майорова. — 11-й выпуск. — М., 2023.
 - American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes — 2025. Diabetes Care. 2025;48(Suppl 1).
 clinical_guidelines:
@@ -85,10 +86,12 @@ disclaimer: true
 - Может быть лактатацидоз.
 
 ## Диагностические критерии
-- Глюкоза плазмы > 33.3 ммоль/л (у разных источников порог может быть > 30).
-- Осмоляльность > 320 мОсм/кг.
-- pH артериальной крови > 7.3.
-- Билирубин, кетоны кислот – слабоположительные или отрицательные.
+Условие в машиночитаемом слое выявляет подозрение на ГГС для экстренной оценки. Для установления ГГС проверяют все четыре признака по консенсусу 2024 года:
+
+- Глюкоза плазмы ≥ 600 мг/дл (≈ 33,3 ммоль/л).
+- Эффективная осмоляльность > 300 мОсм/кг или общая осмоляльность > 320 мОсм/кг.
+- β-гидроксибутират < 3,0 ммоль/л или кетоны мочи < 2+.
+- pH ≥ 7,3 и бикарбонат ≥ 15 ммоль/л.
 
 ## Ключевые обследования
 - Глюкоза, общий анализ крови, электролиты, газовый состав, креатинин, мочевина.
@@ -122,5 +125,6 @@ disclaimer: true
 - [[PROT-EMERGENCY_P-002]] Алгоритм неотложной помощи при ГГС/тяжёлой гипергликемии
 
 ## Источники
-1. Алгоритмы специализированной медицинской помощи больным сахарным диабетом / Под ред. И.И. Дедова, М.В. Шестаковой, А.Ю. Майорова. — 11-й выпуск. — М., 2023.
-2. American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes — 2025. Diabetes Care. 2025;48(Suppl 1).
+1. Umpierrez G.E. et al. Hyperglycemic Crises in Adults With Diabetes. Diabetes Care, 2024. https://doi.org/10.2337/dci24-0032
+2. Алгоритмы специализированной медицинской помощи больным сахарным диабетом / Под ред. И.И. Дедова, М.В. Шестаковой, А.Ю. Майорова. — 11-й выпуск. — М., 2023.
+3. American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes — 2025. Diabetes Care. 2025;48(Suppl 1).

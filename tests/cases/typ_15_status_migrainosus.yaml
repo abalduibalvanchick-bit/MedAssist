@@ -13,5 +13,5 @@ expect:
   urgency: emergency
   emergencies: [DIAG-EMERGENCY-006]
   route: emergency
-  route_timeframe: в течение часов
+  route_timeframe: немедленно
   routing_rows: {PROT-ROUTING-006: 2}

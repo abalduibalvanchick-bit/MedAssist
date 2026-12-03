@@ -73,7 +73,7 @@ parameters:
   options:
   - when:
       any:
-      - disease: DIAG-DISEASE-006
+      - established_disease: DIAG-DISEASE-006
       - fact: known_diabetes
     points: 1
   - when:

@@ -1,6 +1,6 @@
 id: BND-13
 group: boundary
-title: Обострение астмы, ПСВ 55 % — госпитализация в течение суток
+title: Обострение астмы, ПСВ 55 % — срочная очная оценка
 # Таблица PROT-ROUTING-005, строка 2: ПСВ 55 < 60 при отсутствии признаков тяжёлого обострения
 # (ПСВ ≥ 50, ЧДД ≤ 30, SpO₂ ≥ 92, ответ на β2-агонист есть). Речь полными фразами и сознание
 # не сообщены — экстренная строка не исключена, маршрут предварительный.
@@ -12,7 +12,8 @@ patient:
   facts: {known_asthma: true}
 expect:
   status: ok
-  route: hospitalization
-  route_timeframe: в течение суток
+  route: urgent_referral
+  route_timeframe: срочно
+  urgency: urgent
   route_provisional: true
   routing_rows: {PROT-ROUTING-005: 2}

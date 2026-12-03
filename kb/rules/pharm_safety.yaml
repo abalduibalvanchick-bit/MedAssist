@@ -8,9 +8,7 @@
   priority: 80
   if:
     all:
-      - any:
-          - {disease: DIAG-DISEASE-006}
-          - {fact: known_diabetes}
+      - {established_disease: DIAG-DISEASE-006}
       - {param: egfr, op: "<", value: 30}
   then:
     - warn: "Метформин противопоказан при СКФ менее 30 мл/мин/1,73 м² (риск лактатацидоза). Требуется пересмотр сахароснижающей терапии."
@@ -159,9 +157,7 @@
   priority: 80
   if:
     all:
-      - any:
-          - {disease: DIAG-DISEASE-006}
-          - {fact: known_diabetes}
+      - {established_disease: DIAG-DISEASE-006}
       - {profile: GLB-PROFILE-002}
   then:
     - warn: "Препараты сульфонилмочевины, ингибиторы ДПП-4, иНГЛТ-2 и арГПП-1 противопоказаны при беременности; ведение совместно с эндокринологом и акушером-гинекологом."

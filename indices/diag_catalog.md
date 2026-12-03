@@ -20,7 +20,7 @@
 | `DIAG-EMERGENCY-001` | Острый коронарный синдром | `emergency` | `emergency` | `approved` | [kb/diag/emergencies/diag_emergency_acs.md](kb/diag/emergencies/diag_emergency_acs.md) |
 | `DIAG-EMERGENCY-002` | Острое нарушение мозгового кровообращения | `emergency` | `emergency` | `approved` | [kb/diag/emergencies/diag_emergency_stroke.md](kb/diag/emergencies/diag_emergency_stroke.md) |
 | `DIAG-EMERGENCY-003` | Острая дыхательная недостаточность | `emergency` | `emergency` | `approved` | [kb/diag/emergencies/diag_emergency_acute_respiratory_failure.md](kb/diag/emergencies/diag_emergency_acute_respiratory_failure.md) |
-| `DIAG-EMERGENCY-004` | Гиперосмолярное гипергликемическое состояние (ГГС) | `emergency` | `emergency` | `approved` | [kb/diag/emergencies/diag_emergency_hhs.md](kb/diag/emergencies/diag_emergency_hhs.md) |
+| `DIAG-EMERGENCY-004` | Подозрение на гиперосмолярное гипергликемическое состояние (ГГС) | `emergency` | `emergency` | `approved` | [kb/diag/emergencies/diag_emergency_hhs.md](kb/diag/emergencies/diag_emergency_hhs.md) |
 | `DIAG-EMERGENCY-005` | Астматический статус (тяжёлое жизнеугрожающее обострение бронхиальной астмы) | `emergency` | `emergency` | `approved` | [kb/diag/emergencies/diag_emergency_status_asthmaticus.md](kb/diag/emergencies/diag_emergency_status_asthmaticus.md) |
 | `DIAG-EMERGENCY-006` | Мигренозный статус (status migrainosus) | `emergency` | `emergency` | `approved` | [kb/diag/emergencies/diag_emergency_status_migrainosus.md](kb/diag/emergencies/diag_emergency_status_migrainosus.md) |
 | `DIAG-EXAM-001` | Измерение артериального давления | `exam` | `routine` | `approved` | [kb/diag/exams/diag_exam_bp_measurement.md](kb/diag/exams/diag_exam_bp_measurement.md) |

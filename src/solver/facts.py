@@ -114,7 +114,11 @@ def derive_facts(facts: PatientFacts, kb: KnowledgeBase, graph: InferenceGraph |
     for name, spec in sorted(schema.facts.items()):
         disease = spec.get("implies_disease")
         # Установленный диагноз, переданный списком diseases, означает и факт анамнеза.
-        if disease and disease in facts.diseases and name not in facts.facts:
+        if disease and disease in facts.diseases and facts.facts.get(name) is not True:
+            if facts.facts.get(name) is False:
+                warnings.append(("INCONSISTENT_FACT",
+                                 f"Факт «{spec.get('label', name)}» отрицается, но сообщён установленный диагноз "
+                                 f"«{kb.title(disease)}». Используется сообщённый диагноз."))
             facts.facts[name] = True
             facts.derived.append({"code": name, "kind": "fact", "value": True,
                                   "because": [f"установленный диагноз: {kb.title(disease)}"], "source": "schema.facts"})

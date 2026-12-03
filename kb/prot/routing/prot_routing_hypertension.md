@@ -64,13 +64,18 @@ decisions:
   next:
   - PROT-PROTOCOL-001
   explanation: АГ 3 степени без признаков острого поражения органов-мишеней или высокий сердечно-сосудистый риск требуют ускоренной оценки.
-default:
+- when:
+    any:
+    - scale_category: PROT-SCALE-001
+      value: low
+    - scale_category: PROT-SCALE-001
+      value: moderate
   route: outpatient
   actions:
   - наблюдение у терапевта
   - модификация образа жизни
   - плановое назначение или коррекция терапии по клиническому протоколу
-  explanation: Стабильное повышение АД без признаков неотложного состояния и без высокого риска.
+  explanation: Низкая или умеренная категория риска по шкале. Критерии более срочных строк исключены.
 sources:
 - Клинические рекомендации «Артериальная гипертензия у взрослых». Минздрав РФ, 2024.
 - Mancia G. et al. 2023 ESH Guidelines for the management of arterial hypertension. J Hypertens. 2023;41:1874–2071.

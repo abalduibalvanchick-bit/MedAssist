@@ -50,7 +50,7 @@ decisions:
 - when:
     emergency: DIAG-EMERGENCY-006
   route: emergency
-  timeframe: в течение часов
+  timeframe: немедленно
   actions:
   - обращение за неотложной помощью
   - переход к алгоритму при мигренозном статусе
@@ -74,13 +74,20 @@ decisions:
   next:
   - PROT-PROTOCOL-006
   explanation: Умеренная или тяжёлая дезадаптация по MIDAS или 4 и более дней мигрени в месяц.
-default:
+- when:
+    all:
+    - scale: PROT-SCALE-006
+      op: <=
+      value: 5
+    - param: migraine_days_per_month
+      op: <
+      value: 4
   route: outpatient
   actions:
   - купирующая терапия приступов
   - обучение пациента, контроль триггеров
   - наблюдение 1 раз в 6–12 месяцев
-  explanation: Редкие приступы, хорошо купирующиеся, без неврологического дефицита.
+  explanation: До 5 баллов MIDAS и менее 4 дней мигрени в месяц. Критерии более срочных строк исключены.
 sources:
 - 'Ailani J. et al. The American Headache Society Consensus Statement: Update on integrating new migraine treatments into clinical practice. Headache. 2021;61(7):1021–1039.'
 - Eigenbrodt A.K. et al. Diagnosis and management of migraine in ten steps. Nat Rev Neurol. 2021;17:501–514.

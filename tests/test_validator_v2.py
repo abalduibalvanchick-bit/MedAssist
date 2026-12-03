@@ -265,6 +265,22 @@ def test_rule_bad_action_and_value(kb):
     assert {"RULE_UNKNOWN_ACTION", "RULE_BAD_VALUE", "RULE_TARGET_CATEGORY"} <= c
 
 
+def test_route_validation_detects_inconsistent_deadline_and_unconditional_fallback(kb):
+    route = {"route": "emergency", "timeframe": "в течение часов"}
+    write_rule(kb, {**GOOD_RULE, "then": [{"route": {"value": route["route"], "timeframe": route["timeframe"]}}]})
+    write_card(kb, "prot", "routing", "prot_routing_test.md", {
+        **COMMON, "id": "PROT-ROUTING-001", "title": "Проверка маршрута", "domain": "prot", "category": "routing",
+        "decisions": [{**route, "when": {"redflag": "DIAG-REDFLAG-001"}, "actions": ["Экстренная оценка"],
+                       "explanation": "Признак риска"}],
+        "default": {"route": "outpatient", "actions": ["Наблюдение"], "explanation": "Плановый осмотр"},
+    })
+    errors = run(kb).errors
+    assert {issue.card_id for issue in errors if issue.code == "ROUTING_TIMEFRAME"} == {
+        GOOD_RULE["id"], "PROT-ROUTING-001",
+    }
+    assert any(issue.code == "MACHINE_MISSING" and "default.when" in issue.message for issue in errors)
+
+
 def test_rule_bad_condition_and_broken_source(kb):
     rule = {**GOOD_RULE, "if": {"symptom": "DIAG-SYMPTOM-404"}, "source_cards": ["DIAG-SYMPTOM-404"]}
     write_rule(kb, rule)

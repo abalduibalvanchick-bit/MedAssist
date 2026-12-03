@@ -167,12 +167,35 @@ class KnowledgeBaseValidator:
         order = list(self.schema.solver_setting("route_severity", []))
         if not order:
             return
-        routes = [d.get("route") for d in card.metadata.get("decisions") or [] if isinstance(d, dict)]
-        default = (card.metadata.get("default") or {}).get("route")
-        ranks = [order.index(r) for r in routes + ([default] if default else []) if r in order]
+        rows = [d for d in card.metadata.get("decisions") or [] if isinstance(d, dict)]
+        fallback = card.metadata.get("default")
+        if isinstance(fallback, dict):
+            rows.append(fallback)
+        timeframe_order = self.schema.solver_setting("route_timeframe_order", [])
+        ranks = []
+        for row in rows:
+            route, timeframe = row.get("route"), row.get("timeframe")
+            if route == "emergency" and not timeframe:
+                timeframe = self.schema.solver_setting("emergency_timeframe", "немедленно")
+            if route in order:
+                duration = timeframe_order.index(timeframe) if timeframe in timeframe_order else len(timeframe_order)
+                ranks.append((order.index(route), -duration))
         if any(a < b for a, b in zip(ranks, ranks[1:])):
             self._add(report, card, "ERROR", "ROUTING_ORDER",
-                      f"Строки decisions и default должны идти от тяжёлого маршрута к лёгкому: {routes} → {default}.")
+                      "Строки должны идти от тяжёлого маршрута к лёгкому, при равном маршруте — от ближайшего срока.")
+        for row in rows:
+            message = self._route_timeframe_issue(row.get("route"), row.get("timeframe"))
+            if message:
+                self._add(report, card, "ERROR", "ROUTING_TIMEFRAME", message)
+
+    def _route_timeframe_issue(self, route: str | None, timeframe: str | None) -> str | None:
+        emergency = self.schema.solver_setting("emergency_timeframe", "немедленно")
+        if route == "emergency" and timeframe and timeframe != emergency:
+            return f"Срок экстренного маршрута должен быть «{emergency}»."
+        order = self.schema.solver_setting("route_timeframe_order", [])
+        if timeframe and order and timeframe not in order:
+            return f"Срок «{timeframe}» отсутствует в solver.route_timeframe_order."
+        return None
 
     def _validate_fact_vocabulary(self, report: ValidationReport) -> None:
         """Свойства фактов словаря: derived_from — условие только над параметрами;
@@ -779,6 +802,10 @@ class KnowledgeBaseValidator:
             for key, extra_spec in (spec.get("extra") or {}).items():
                 if key in body and str(extra_spec).startswith("enum(") and str(body[key]) not in set(map(str, self.schema.enum(extra_spec[5:-1]))):
                     err("RULE_BAD_VALUE", f"then[{i}].{name}.{key}: значение {body[key]!r} не входит в {extra_spec}.")
+            if name == "route":
+                message = self._route_timeframe_issue(body.get("value"), body.get("timeframe"))
+                if message:
+                    err("ROUTING_TIMEFRAME", message)
 
     # ----------------------------------------------------------- показатели
     def _collect_stats(self, report: ValidationReport) -> None:

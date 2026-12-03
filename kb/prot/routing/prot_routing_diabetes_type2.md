@@ -43,11 +43,6 @@ decisions:
     any:
     - emergency: DIAG-EMERGENCY-004
     - redflag: DIAG-REDFLAG-004
-    - all:
-      - param: glucose
-        op: '>'
-        value: 25
-      - fact: confusion
   route: emergency
   timeframe: немедленно
   actions:
@@ -55,7 +50,15 @@ decisions:
   - переход к алгоритму неотложной помощи при тяжёлой гипергликемии
   next:
   - PROT-EMERGENCY_P-002
-  explanation: Гипергликемический криз (ГГС или ДКА) угрожает жизни.
+  explanation: Признаки возможного гипергликемического криза (ГГС или ДКА).
+- when:
+    fact: confusion
+  route: emergency
+  timeframe: немедленно
+  actions:
+  - вызов скорой медицинской помощи
+  - оценка состояния и измерение глюкозы для выяснения причины нарушения сознания
+  explanation: Сообщено об остром нарушении сознания. Его причину нужно установить отдельно.
 - when:
     any:
     - param: hba1c
@@ -83,14 +86,24 @@ decisions:
   next:
   - PROT-PROTOCOL-002
   explanation: Значимое недостижение целевого уровня гликемии, признаки поражения почек или выраженная симптоматика.
-default:
+- when:
+    all:
+    - param: hba1c
+      op: <
+      value: 7
+    - any:
+      - scale_category: PROT-SCALE-002
+        value: low
+      - scale_category: PROT-SCALE-002
+        value: moderate
   route: outpatient
   actions:
   - плановое ведение у терапевта или эндокринолога поликлиники
   - обучение в школе диабета
   - ежегодный скрининг осложнений
-  explanation: Стабильное течение без признаков декомпенсации и осложнений, требующих специализированной помощи.
+  explanation: HbA1c ниже цели, принятой для большинства взрослых в учебном протоколе, и низкая или умеренная категория риска. Критерии более срочных строк исключены.
 sources:
+- NHS. Sudden confusion (delirium). https://www.nhs.uk/symptoms/confusion/
 - Клинические рекомендации «Сахарный диабет 2 типа у взрослых». Минздрав РФ, 2022.
 - American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes — 2025. Diabetes Care. 2025;48(Suppl 1).
 clinical_guidelines:
@@ -147,11 +160,11 @@ disclaimer: true
 **Условия:**
 - [[DIAG-EMERGENCY-004]] Гиперосмолярное гипергликемическое состояние (ГГС)
 - [[DIAG-REDFLAG-004]] Диабетический кетоацидоз (ДКА)
-- Тяжёлая гипергликемия (> 25–30 ммоль/л) с неврологическими симптомами, спутанностью сознания или комой
+- Острое нарушение сознания. Экстренная оценка требуется и при неизвестной глюкозе. Причину нарушения сознания определяют при обследовании.
 
 **Действия:**
 - Немедленный вызов скорой помощи
-- Переход к [[PROT-EMERGENCY_P-002]] Алгоритм неотложной помощи при тяжёлой гипергликемии
+- При признаках гипергликемического криза — переход к [[PROT-EMERGENCY_P-002]].
 - Госпитализация в ОРИТ или профильное отделение
 
 ### 🏥 Госпитализация (плановая или экстренная)
@@ -184,5 +197,6 @@ disclaimer: true
 - Учитывать психосоциальные факторы (приверженность, обучение).
 
 ## Источники
-1. Клинические рекомендации «Сахарный диабет 2 типа у взрослых». Минздрав РФ, 2022.
-2. American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes — 2025. Diabetes Care. 2025;48(Suppl 1).
+1. NHS. Sudden confusion (delirium). https://www.nhs.uk/symptoms/confusion/
+2. Клинические рекомендации «Сахарный диабет 2 типа у взрослых». Минздрав РФ, 2022.
+3. American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes — 2025. Diabetes Care. 2025;48(Suppl 1).

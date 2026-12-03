@@ -41,6 +41,7 @@ turnaround: 1 час
 measures:
 - potassium
 sources:
+- UK Kidney Association. Management of Hyperkalaemia in Adults, 2023. Recommendations 1.2.2, 4.1 and 4.2. https://guidelines.ukkidney.org/hyperkalaemia/
 - Palmer B.F., Clegg D.J. Physiology and pathophysiology of potassium homeostasis. Adv Physiol Educ. 2016;40:480–490.
 - Mancia G. et al. 2023 ESH Guidelines for the management of arterial hypertension. J Hypertens. 2023;41:1874–2071.
 clinical_guidelines:
@@ -71,7 +72,7 @@ disclaimer: true
 - сниженная функция почек.
 
 ## Диагностическая роль
-Калий более 5,5 ммоль/л — противопоказание к началу терапии иАПФ и БРА (правило RULE-PHARM-007); гипокалиемия — противопоказание к тиазидным диуретикам до коррекции.
+Калий более 5,5 ммоль/л — противопоказание по учебному правилу RULE-PHARM-007 к началу терапии иАПФ и БРА. При 6,0–6,4 ммоль/л в амбулаторных условиях калий проверяют повторно в течение суток. При 6,5 ммоль/л и выше требуется немедленная оценка в стационаре. Срочность оценки при меньших значениях также зависит от клинического состояния и наличия острого повреждения почек.
 
 ## Интерпретация результатов
 | Калий | Значение |
@@ -98,5 +99,6 @@ disclaimer: true
 - [[PROT-EMERGENCY_P-002]] Алгоритм неотложной помощи: Тяжёлая гипергликемия / Гиперосмолярное гипергликемическое состояние (ГГС) — контроль калия при инсулинотерапии гипергликемического криза
 
 ## Источники
-1. Palmer B.F., Clegg D.J. Physiology and pathophysiology of potassium homeostasis. Adv Physiol Educ. 2016;40:480–490.
-2. Mancia G. et al. 2023 ESH Guidelines for the management of arterial hypertension. J Hypertens. 2023;41:1874–2071.
+1. UK Kidney Association. Management of Hyperkalaemia in Adults, 2023. Recommendations 1.2.2, 4.1 and 4.2. https://guidelines.ukkidney.org/hyperkalaemia/
+2. Palmer B.F., Clegg D.J. Physiology and pathophysiology of potassium homeostasis. Adv Physiol Educ. 2016;40:480–490.
+3. Mancia G. et al. 2023 ESH Guidelines for the management of arterial hypertension. J Hypertens. 2023;41:1874–2071.

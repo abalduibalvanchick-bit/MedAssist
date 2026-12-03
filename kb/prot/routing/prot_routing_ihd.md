@@ -83,13 +83,19 @@ decisions:
   next:
   - PROT-PROTOCOL-003
   explanation: Стенокардия III ФК и выше или умеренный/высокий риск по шкале.
-default:
+- when:
+    all:
+    - param: ccs_class
+      op: between
+      value: [1, 2]
+    - scale_category: PROT-SCALE-003
+      value: low
   route: outpatient
   actions:
   - наблюдение у терапевта или кардиолога поликлиники
   - контроль факторов риска
   - визит 1 раз в 6–12 месяцев
-  explanation: Стабильная стенокардия I–II ФК с низким риском.
+  explanation: Функциональный класс I–II и низкая категория риска. Критерии более срочных строк исключены.
 sources:
 - Клинические рекомендации «Стабильная ишемическая болезнь сердца». Минздрав РФ, 2024.
 - Vrints C. et al. 2024 ESC Guidelines for the management of chronic coronary syndromes. Eur Heart J. 2024;45:3415–3537.
