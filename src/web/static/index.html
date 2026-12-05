@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#f5f6f3">
   <title>MedAssist — учебный медицинский ассистент</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/case-style.css">
   <script src="/app.js" defer></script>
   <script src="/decision-map.js" defer></script>
 </head>
-<body>
+<body data-screen="case">
   <header class="topbar">
     <div class="top-inner">
       <a class="brand" href="#case" aria-label="MedAssist, разбор случая"><span class="brand-mark" aria-hidden="true">✚</span> MedAssist</a>
@@ -43,7 +44,7 @@
           <h1 id="case-title">Разбор случая</h1>
           <p id="case-intro">Введите данные или загрузите учебный случай, чтобы увидеть оценку и её основания.</p>
         </div>
-        <div class="hero-mark" aria-hidden="true"><i></i><i></i><i></i><span>✚</span></div>
+        <img class="case-art" src="/case-lungs.webp" alt="" width="431" height="400">
       </div>
 
       <div class="workspace">
@@ -100,7 +101,7 @@
         <section class="panel result" id="case-results" aria-labelledby="result-title" tabindex="-1">
           <div class="panel-head"><div><h2 id="result-title">Результат</h2><p id="result-hint">Срочность, гипотезы и подробности решения.</p></div></div>
           <div id="result-content" class="empty" aria-live="polite">
-            <div class="empty-glyph" aria-hidden="true">▤</div>
+            <span class="case-empty-icon" aria-hidden="true"></span>
             <h3>Случай ещё не разобран</h3>
             <p>Заполните данные или выберите пример, затем запустите разбор.</p>
           </div>

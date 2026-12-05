@@ -112,6 +112,11 @@ function showError(id, message = "") {
 
 function showView() {
   const view = location.hash === "#reference" ? "reference" : "case";
+  document.body.dataset.screen = view;
+  document.querySelector('meta[name="theme-color"]').content = view === "case" ? "#19265a" : "#f5f6f3";
+  const chooser = byId("role-chooser");
+  if (view === "case") byId("case-view").querySelector(".hero").after(chooser);
+  else byId("reference-view").before(chooser);
   byId("reference-view").hidden = view !== "reference";
   byId("case-view").hidden = view !== "case";
   for (const link of document.querySelectorAll("[data-view]")) {
