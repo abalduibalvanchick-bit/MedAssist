@@ -31,7 +31,17 @@ body .topbar :focus-visible { outline-color: #c3d0ff; }
   letter-spacing: -.045em;
 }
 .hero p { color: #3d496f; max-width: 62ch; }
-.hero-art { position: absolute; right: 6%; top: 5%; height: 90%; width: 23%; object-fit: contain; pointer-events: none; }
+.hero-art {
+  position: absolute;
+  right: 6%;
+  top: 3%;
+  height: 94%;
+  width: 23%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+#reference-view .hero-art { top: -10%; height: 120%; }
 .role-chooser { margin: 15px 0 0; }
 .role-chooser legend { color: var(--muted); margin-bottom: 5px; }
 .role-options { gap: 0; padding: 3px; border: 1px solid var(--line); background: #edf0f9; border-radius: 12px; }
