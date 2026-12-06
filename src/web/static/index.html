@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f3">
+  <meta name="theme-color" content="#19265a">
   <title>MedAssist — учебный медицинский ассистент</title>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/case-style.css">
+  <link rel="stylesheet" href="/presentation.css">
   <script src="/app.js" defer></script>
   <script src="/decision-map.js" defer></script>
 </head>
-<body data-screen="case">
+<body>
   <header class="topbar">
     <div class="top-inner">
       <a class="brand" href="#case" aria-label="MedAssist, разбор случая"><span class="brand-mark" aria-hidden="true">✚</span> MedAssist</a>
@@ -44,7 +44,7 @@
           <h1 id="case-title">Разбор случая</h1>
           <p id="case-intro">Введите данные или загрузите учебный случай, чтобы увидеть оценку и её основания.</p>
         </div>
-        <img class="case-art" src="/case-lungs.webp" alt="" width="431" height="400">
+        <img class="hero-art" src="/case-lungs.webp" alt="" width="431" height="400">
       </div>
 
       <div class="workspace">
@@ -111,7 +111,10 @@
 
     <section id="reference-view" hidden>
       <button type="button" id="back-to-case" class="text-btn" hidden>← Вернуться к разбору случая</button>
-      <div class="hero reference-hero"><div><h1>Справочник</h1><p id="reference-intro">Задайте вопрос по базе знаний и откройте карточки, на которые опирается ответ.</p></div><div class="hero-mark" aria-hidden="true"><i></i><i></i><i></i><span>⌕</span></div></div>
+      <div class="hero">
+        <div><h1>Справочник</h1><p id="reference-intro">Задайте вопрос по базе знаний и откройте карточки, на которые опирается ответ.</p></div>
+        <img class="hero-art" src="/reference-lens.webp" alt="" width="400" height="400">
+      </div>
       <div class="reference-layout">
         <form class="panel reference-form" id="reference-form">
           <div class="panel-head"><div><h2>Вопрос к базе знаний</h2><p>Введите вопрос или выберите пример.</p></div></div>
@@ -123,9 +126,13 @@
           </div>
           <div class="panel-foot reference-actions"><button class="primary" id="search-button">Найти в базе <span aria-hidden="true">→</span></button><button type="button" id="browse-knowledge" class="text-btn">Перейти к каталогу</button></div>
         </form>
-        <section class="panel" aria-labelledby="answer-title">
+        <section class="panel reference-result" aria-labelledby="answer-title">
           <div class="panel-head"><div><h2 id="answer-title" tabindex="-1">Ответ и источники</h2><p id="reference-query" hidden></p></div></div>
-          <div id="answer" class="empty" aria-live="polite"><div class="empty-glyph" aria-hidden="true">⌕</div><h3>Задайте вопрос</h3><p>Здесь появятся ответ и фрагменты базы знаний.</p></div>
+          <div id="answer" class="empty" aria-live="polite">
+            <span class="reference-empty-icon" aria-hidden="true"></span>
+            <h3>Задайте вопрос</h3>
+            <p>Здесь появятся ответ и фрагменты базы знаний.</p>
+          </div>
         </section>
       </div>
       <details class="panel knowledge" id="knowledge-browser">
@@ -152,7 +159,7 @@
               <button type="button" class="secondary" id="open-demo">Запустить</button>
             </div>
           </div>
-          <div id="knowledge-content" class="knowledge-content" tabindex="-1" aria-live="polite"><p>Выберите карточку для просмотра.</p></div>
+          <article id="knowledge-content" class="knowledge-content" tabindex="-1" aria-live="polite"><p>Выберите карточку для просмотра.</p></article>
         </div>
       </details>
     </section>

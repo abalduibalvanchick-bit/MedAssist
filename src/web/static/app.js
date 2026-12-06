@@ -112,11 +112,7 @@ function showError(id, message = "") {
 
 function showView() {
   const view = location.hash === "#reference" ? "reference" : "case";
-  document.body.dataset.screen = view;
-  document.querySelector('meta[name="theme-color"]').content = view === "case" ? "#19265a" : "#f5f6f3";
-  const chooser = byId("role-chooser");
-  if (view === "case") byId("case-view").querySelector(".hero").after(chooser);
-  else byId("reference-view").before(chooser);
+  byId(view + "-view").querySelector(".hero").after(byId("role-chooser"));
   byId("reference-view").hidden = view !== "reference";
   byId("case-view").hidden = view !== "case";
   for (const link of document.querySelectorAll("[data-view]")) {
@@ -989,19 +985,54 @@ async function loadExample(example) {
   }
 }
 
+function appendExcerptText(element, text) {
+  text.split(/\*\*([^*\n]+)\*\*/).forEach((part, index) => {
+    element.append(index % 2 ? node("strong", part) : document.createTextNode(part));
+  });
+}
+
+function formatExcerpt(text) {
+  const lines = text.trim().split("\n").map((line) => line.trim());
+  const rows = lines.map((line) => line.slice(1, -1).split("|").map((cell) => cell.trim()));
+  const columns = rows[0].length;
+  const isTable = lines.length >= 3 && columns > 1 &&
+    lines.every((line) => line.startsWith("|") && line.endsWith("|") && !line.includes("\\|")) &&
+    rows.every((row) => row.length === columns) &&
+    rows[1].every((cell) => /^:?-{3,}:?$/.test(cell));
+  if (!isTable) {
+    const paragraph = node("p");
+    appendExcerptText(paragraph, text);
+    return paragraph;
+  }
+  const table = node("table", null, "reference-table");
+  const heading = table.createTHead().insertRow();
+  for (const title of rows[0]) {
+    const cell = node("th");
+    cell.scope = "col";
+    appendExcerptText(cell, title);
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const row of rows.slice(2)) {
+    const entry = body.insertRow();
+    for (const value of row) appendExcerptText(entry.insertCell(), value);
+  }
+  return table;
+}
+
 function renderReference(result) {
   const root = byId("answer");
   root.className = "output";
   root.replaceChildren();
   if (result.status === "not_found") {
-    root.append(node("div", "В базе знаний не нашлось достаточно сведений по этому вопросу.", "message"));
+    root.append(node("div", "В базе знаний не нашлось достаточно сведений по этому вопросу.", "message reference-no-match"));
     const retry = node("button", "Уточнить вопрос", "text-btn");
     retry.type = "button";
     retry.addEventListener("click", () => moveTo(byId("question")));
     root.append(retry);
     return;
   }
-  root.append(node("div", result.mode === "generated" ? "Выдержки из источников, отобранные моделью" : "Фрагменты из базы знаний", "message"));
+  root.append(node("div", result.mode === "generated" ? "Выдержки из источников, отобранные моделью" : "Фрагменты из базы знаний", "message reference-mode"));
   const modelNote = {unavailable: "Локальная модель не ответила. Приведены исходные выдержки.",
     invalid_evidence: "Модель не вернула проверяемую цитату. Приведены исходные выдержки."};
   if (modelNote[result.generation]) root.append(node("p", modelNote[result.generation]));
@@ -1009,16 +1040,19 @@ function renderReference(result) {
   if (retrieval === "hybrid_fallback") root.append(node("p", "Модель смыслового поиска недоступна. Показаны результаты локального поиска."));
   if (retrieval === "hybrid_semantic") root.append(node("p", "Порядок источников учитывает смысловую близость к вопросу."));
   for (const claim of result.answer) {
-    const paragraph = node("p", claim.text + " ", "reference-excerpt");
-    const link = node("a", "[" + claim.source + "]");
+    const excerpt = node("div", null, "reference-excerpt");
+    const formatted = formatExcerpt(claim.text);
+    excerpt.append(formatted);
+    const link = node("a", "[" + claim.source + "]", "reference-citation");
+    link.setAttribute("aria-label", "Перейти к источнику " + claim.source);
     link.href = "#source-" + claim.source;
     link.addEventListener("click", (event) => {
       event.preventDefault();
       byId("source-" + claim.source)?.focus();
     });
-    paragraph.append(link);
-    root.append(paragraph);
-
+    if (formatted.tagName === "P") formatted.append(" ", link);
+    else excerpt.append(link);
+    root.append(excerpt);
   }
   const section = node("section");
   section.append(node("h3", "Источники"));
@@ -1027,9 +1061,11 @@ function renderReference(result) {
     const item = node("li", null, "source");
     item.id = "source-" + source.n;
     item.tabIndex = -1;
+    const excerpt = node("div", null, "reference-excerpt");
+    excerpt.append(formatExcerpt(source.excerpt));
     item.append(node("strong", `[${source.n}] ${source.title}`),
-      node("small", source.id + " · " + source.section), node("p", source.excerpt, "reference-excerpt"));
-    const fullCard = node("button", "Открыть карточку", "text-btn");
+      node("small", source.id + " · " + source.section), excerpt);
+    const fullCard = node("button", "Открыть карточку", "text-btn source-open");
     fullCard.type = "button";
     fullCard.addEventListener("click", () => openKnowledge("knowledge", source.id));
     item.append(fullCard);
@@ -1215,8 +1251,12 @@ function appendKnowledgeText(root, content, title) {
     const lines = block.trim().split("\n");
     const heading = lines[0].match(/^#{1,6}\s+(.+)$/);
     if (heading && heading[1] !== title) root.append(node("h4", heading[1]));
-    const body = (heading ? lines.slice(1) : lines).join("\n").replace(/\*\*/g, "").trim();
-    if (body) root.append(node("p", body, "knowledge-text"));
+    const body = (heading ? lines.slice(1) : lines).join("\n").trim();
+    if (body) {
+      const excerpt = node("div", null, "knowledge-text");
+      excerpt.append(formatExcerpt(body));
+      root.append(excerpt);
+    }
   }
 }
 
