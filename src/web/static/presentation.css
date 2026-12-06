@@ -94,8 +94,26 @@ input::placeholder, textarea::placeholder { color: #626d88; }
 #case-view .message.urgent, #case-view .case-outcome.preliminary { color: #684011; background: #fff4dc; border-color: #a86e1d; }
 .message.error, #case-view .message.emergency { color: #7f271e; background: #ffebe8; border-color: #b04235; }
 #case-view .outcome-facts div { background: #ffffffc9; }
-#case-view .hypothesis-card { background: white; color: var(--ink); border: 0; border-inline-start: 3px solid #697cc8; border-radius: 3px; }
-#case-view .hypothesis-label { color: var(--muted); }
+.hypothesis-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(60px, 24%, 118px);
+  align-items: center;
+  column-gap: 10px;
+  margin-top: 12px;
+  padding: 10px clamp(12px, 3%, 20px);
+  border: 1px solid #d5dcff;
+  border-inline-start: 4px solid #465cce;
+  border-radius: 12px;
+  background: linear-gradient(108deg, #f4f5ff 10%, #ebedff 65%, #dce4ff);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.hypothesis-content { display: grid; justify-items: start; gap: 4px; padding-block: 4px; }
+.hypothesis-label { color: #43549a; font-size: .79rem; font-weight: 700; }
+.hypothesis-title { font: 700 clamp(1.35rem, 3vw, 1.75rem)/1.15 Arial, sans-serif; letter-spacing: -.028em; }
+.hypothesis-card .hypothesis-evidence { min-height: 36px; white-space: normal; text-align: start; }
+.hypothesis-art { display: block; width: 100%; height: auto; }
+#leading-hypothesis-evidence { scroll-margin-block-start: 16px; }
 #case-view .output .item-list > li, #case-view .output .trace-list > li { background: #f9faff; }
 #case-view .result-nav .secondary { background: white; }
 #case-view .result-nav .secondary:hover { background: var(--view-soft); }

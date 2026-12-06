@@ -561,16 +561,32 @@ function renderOutcome(root, result, role) {
     block.append(list);
   }
   if (outcome.next_step) block.append(node("p", outcome.next_step, "outcome-next"));
-  const firstHypothesis = result.hypotheses?.[0];
-  if (role !== "patient" && firstHypothesis) {
-    const card = node("div", null, "hypothesis-card");
-    card.append(
-      node("span", "Первая гипотеза", "hypothesis-label"),
-      node("strong", firstHypothesis.title, "hypothesis-title"),
-    );
-    block.append(card);
-  }
   root.append(block);
+}
+
+function leadingHypothesisCard(hypothesis, evidenceHeading, diagnosis) {
+  const card = node("div", null, "hypothesis-card");
+  const content = node("div", null, "hypothesis-content");
+  const button = node("button", "Посмотреть основания", "text-btn hypothesis-evidence");
+  button.type = "button";
+  button.setAttribute("aria-controls", evidenceHeading.id);
+  button.addEventListener("click", () => {
+    diagnosis.open = true;
+    evidenceHeading.closest("details").open = true;
+    moveTo(evidenceHeading);
+  });
+  content.append(
+    node("span", "Ведущая гипотеза", "hypothesis-label"),
+    node("strong", hypothesis.title, "hypothesis-title"),
+    button,
+  );
+  const art = node("img", null, "hypothesis-art");
+  art.alt = "";
+  art.width = 256;
+  art.height = 256;
+  art.src = "/hypothesis-pulse.webp";
+  card.append(content, art);
+  return card;
 }
 
 function listItems(root, title, items, render, open = false) {
@@ -756,6 +772,7 @@ function renderSolution(data) {
   }
   addList(root, role === "patient" ? "Выявленные тревожные признаки" : "Тревожные признаки и неотложные состояния",
     [...(result.red_flags || []), ...(role === "patient" ? [] : result.emergencies || [])].map((item) => item.title));
+  const summaryEnd = root.lastElementChild;
 
   if (role === "nursing" && result.exams?.length) {
     const preview = node("p", "Предложено обследований · " + result.exams.length, "result-preview");
@@ -773,8 +790,15 @@ function renderSolution(data) {
   if (diagnosis) {
     addList(diagnosis, "Профили", result.profiles?.map((item) => item.title), true);
     addList(diagnosis, "Рабочие диагнозы", result.working_diagnoses?.map((item) => item.title), true);
+    const firstHypothesis = result.hypotheses?.[0];
     listItems(diagnosis, "Гипотезы", result.hypotheses, (entry, item) => {
-      entry.append(node("h4", item.title));
+      const heading = node("h4", item.title);
+      entry.append(heading);
+      if (item === firstHypothesis) {
+        heading.id = "leading-hypothesis-evidence";
+        heading.tabIndex = -1;
+        summaryEnd.after(leadingHypothesisCard(item, heading, groups.diagnosis));
+      }
       const rank = item.rank_score ?? item.score;
       textLine(entry, "Оценка гипотезы", `${rank} · вес сработавших правил ${item.score}`);
       const names = (sign) => item.arguments.filter((argument) => sign * argument.contribution > 0)
